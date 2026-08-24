@@ -1,4 +1,5 @@
-from typing import Any, Callable, NoReturn
+from collections.abc import Callable
+from typing import Any, NoReturn
 
 from flask import Flask
 
@@ -8,8 +9,14 @@ class ThreadLike:
     def join(self) -> None: ...
 
 class SocketIO:
-    def __init__(self, app: Flask = None, **kwargs: Any) -> None: ...
-    def run(self, app: Flask, host: str = None, port: int = None, **kwargs: Any) -> NoReturn: ...
+    def __init__(self, app: Flask | None = None, **kwargs: Any) -> None: ...
+    def run(
+        self,
+        app: Flask,
+        host: str | None = None,
+        port: int | None = None,
+        **kwargs: Any,
+    ) -> NoReturn: ...
     def emit(self, event: str, *args: Any, **kwargs: Any) -> None: ...
     def event(self, *args: Any, **kwargs: Any) -> Any: ...
     def start_background_task(

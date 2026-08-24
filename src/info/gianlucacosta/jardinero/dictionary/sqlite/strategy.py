@@ -2,15 +2,15 @@ import bz2
 from multiprocessing import Pool
 from os import unlink
 from sqlite3 import Connection
-from typing import Optional, TextIO, TypeVar
+from typing import TextIO, TypeVar
 
 from info.gianlucacosta.eos.core.multiprocessing.pool import AnyProcessPool
 from info.gianlucacosta.wikiprism.dictionary.sqlite import SqliteDictionary
-from info.gianlucacosta.wikiprism.pipeline.pool import TermExtractor
 from info.gianlucacosta.wikiprism.pipeline.protocol import (
     PipelineCanceledException,
     PipelineEndedListener,
     PipelineMessageListener,
+    TermExtractor,
     WikiFile,
 )
 from info.gianlucacosta.wikiprism.pipeline.sqlite import (
@@ -40,13 +40,15 @@ class DownloadingSqlitePipelineStrategy(SqlitePipelineStrategy[TTerm]):
         self._on_message = on_message
         self._on_ended = on_ended
 
-        self._temp_wiki_path: Optional[str] = None
-        self._temp_wiki_stream: Optional[TextIO] = None
+        self._temp_wiki_path: str | None = None
+        self._temp_wiki_stream: TextIO | None = None
 
     def create_pool(self) -> AnyProcessPool:
         return Pool()
 
-    def create_dictionary_from_connection(self, connection: Connection) -> SqliteDictionary[TTerm]:
+    def create_dictionary_from_connection(
+        self, connection: Connection
+    ) -> SqliteDictionary[TTerm]:
         return self._dictionary_factory(connection)
 
     def get_wiki_file(self) -> WikiFile:
@@ -66,7 +68,9 @@ class DownloadingSqlitePipelineStrategy(SqlitePipelineStrategy[TTerm]):
 
         self._on_message("Wiki downloaded!")
 
-        self._temp_wiki_stream = bz2.open(self._temp_wiki_path, mode="rt", encoding="utf-8")
+        self._temp_wiki_stream = bz2.open(  # noqa: SIM115
+            self._temp_wiki_path, mode="rt", encoding="utf-8"
+        )
         return self._temp_wiki_stream
 
     def get_term_extractor(self) -> TermExtractor[TTerm]:
@@ -88,6 +92,6 @@ class DownloadingSqlitePipelineStrategy(SqlitePipelineStrategy[TTerm]):
     def on_message(self, message: str) -> None:
         self._on_message(message)
 
-    def on_ended(self, exception: Optional[Exception]) -> None:
+    def on_ended(self, exception: Exception | None) -> None:
         super().on_ended(exception)
         self._on_ended(exception)

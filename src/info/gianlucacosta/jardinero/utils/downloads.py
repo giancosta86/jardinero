@@ -1,13 +1,15 @@
-from typing import Optional
 
 import requests
 from info.gianlucacosta.eos.core.functional import ContinuationProvider
-from info.gianlucacosta.eos.core.io.files.temporary import TemporaryPath, Uuid4TemporaryPath
+from info.gianlucacosta.eos.core.io.files.temporary import (
+    TemporaryPath,
+    Uuid4TemporaryPath,
+)
 
 
 def download_file_as_temp(
     url: str, continuation_provider: ContinuationProvider, chunk_bytes: int = 4 * 1024
-) -> Optional[TemporaryPath]:
+) -> TemporaryPath | None:
     """
     Downloads a file from the given url, letting the client cancel the request.
 

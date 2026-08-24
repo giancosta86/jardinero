@@ -1,5 +1,4 @@
 from logging import getLogger
-from typing import Optional
 
 from flask_socketio import SocketIO
 from info.gianlucacosta.eos.core.threading.atomic import Atomic
@@ -20,7 +19,7 @@ def try_to_start_status_thread(socketio: SocketIO) -> None:
     if background_thread_registered.get_then_set(True):
         return
 
-    new_dictionary_status = Atomic[Optional[DictionaryStatus]](None)
+    new_dictionary_status = Atomic[DictionaryStatus | None](None)
 
     def on_dictionary_status_updated(dictionary_status: DictionaryStatus) -> None:
         new_dictionary_status.set(dictionary_status)
