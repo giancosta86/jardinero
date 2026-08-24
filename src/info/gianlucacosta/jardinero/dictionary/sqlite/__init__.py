@@ -1,22 +1,23 @@
 from sqlite3 import connect
-from typing import Generic, Optional, TypeVar
 
 from info.gianlucacosta.eos.core.io.files import get_modification_datetime
-from info.gianlucacosta.wikiprism.pipeline import PipelineHandle, run_extraction_pipeline
-from info.gianlucacosta.wikiprism.pipeline.pool import TermExtractor
+from info.gianlucacosta.wikiprism.dictionary import DictionaryViewResult
+from info.gianlucacosta.wikiprism.pipeline import (
+    PipelineHandle,
+    run_extraction_pipeline,
+)
 from info.gianlucacosta.wikiprism.pipeline.protocol import (
     PipelineEndedListener,
     PipelineMessageListener,
+    TermExtractor,
 )
 from info.gianlucacosta.wikiprism.pipeline.sqlite import SqliteDictionaryFactory
 
-from .. import DictionaryFacade, DictionaryViewResult
+from .. import DictionaryFacade
 from .strategy import DownloadingSqlitePipelineStrategy
 
-TTerm = TypeVar("TTerm")
 
-
-class SqliteDictionaryFacade(Generic[TTerm], DictionaryFacade):
+class SqliteDictionaryFacade[TTerm](DictionaryFacade):
     def __init__(
         self,
         wiki_url: str,
@@ -43,7 +44,7 @@ class SqliteDictionaryFacade(Generic[TTerm], DictionaryFacade):
         )
         return run_extraction_pipeline(pipeline_strategy)
 
-    def _get_status_message(self) -> Optional[str]:
+    def _get_status_message(self) -> str | None:
         db_modification_datetime = get_modification_datetime(self._db_file_path)
 
         return (

@@ -9,7 +9,11 @@ from . import PER_USER_HOME_DIRECTORY
 from .browser import browser
 from .dictionary import DictionaryFacade
 from .dictionary.sqlite import SqliteDictionaryFacade
-from .extensions import LinguisticModule, LinguisticModuleException, load_linguistic_module
+from .extensions import (
+    LinguisticModule,
+    LinguisticModuleException,
+    load_linguistic_module,
+)
 
 logger = getLogger(__name__)
 

@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from logging import getLogger
 from threading import RLock
 from traceback import format_exception
-from typing import Optional
 
 from info.gianlucacosta.eos.core.functional import Consumer
 from info.gianlucacosta.wikiprism.dictionary import DictionaryViewResult
@@ -17,16 +16,16 @@ from info.gianlucacosta.wikiprism.pipeline.protocol import (
 
 @dataclass(frozen=True)
 class DictionaryStatus:
-    status_message: Optional[str]
-    pipeline_message: Optional[str]
-    error_in_previous_pipeline: Optional[Exception]
+    status_message: str | None
+    pipeline_message: str | None
+    error_in_previous_pipeline: Exception | None
 
 
 @dataclass(frozen=True)
 class PipelineStatus:
-    handle: Optional[PipelineHandle]
-    message: Optional[str]
-    error_in_previous: Optional[Exception]
+    handle: PipelineHandle | None
+    message: str | None
+    error_in_previous: Exception | None
 
 
 DictionaryStatusListener = Consumer[DictionaryStatus]
@@ -36,7 +35,9 @@ class DictionaryFacade(ABC):
     def __init__(self) -> None:
         self._operational_lock = RLock()
 
-        self._pipeline_status = PipelineStatus(handle=None, message=None, error_in_previous=None)
+        self._pipeline_status = PipelineStatus(
+            handle=None, message=None, error_in_previous=None
+        )
 
         self._dictionary_status_listeners: list[DictionaryStatusListener] = []
 
@@ -51,10 +52,12 @@ class DictionaryFacade(ABC):
             )
 
     @abstractmethod
-    def _get_status_message(self) -> Optional[str]:
+    def _get_status_message(self) -> str | None:
         pass
 
-    def add_dictionary_status_listener(self, listener: DictionaryStatusListener) -> None:
+    def add_dictionary_status_listener(
+        self, listener: DictionaryStatusListener
+    ) -> None:
         with self._operational_lock:
             self._dictionary_status_listeners.append(listener)
 
@@ -109,7 +112,7 @@ class DictionaryFacade(ABC):
 
             self._notify_pipeline_update(message_originated_pipeline_status)
 
-    def _on_pipeline_ended(self, exception: Optional[Exception]) -> None:
+    def _on_pipeline_ended(self, exception: Exception | None) -> None:
         with self._operational_lock:
             actual_exception = self._get_actual_exception(exception)
 
@@ -121,7 +124,7 @@ class DictionaryFacade(ABC):
 
             self._notify_pipeline_update(final_pipeline_status)
 
-    def _get_actual_exception(self, exception: Optional[Exception]) -> Optional[Exception]:
+    def _get_actual_exception(self, exception: Exception | None) -> Exception | None:
         match exception:
             case PipelineCanceledException():
                 self._logger.info("The pipeline was canceled!")

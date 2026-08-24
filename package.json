@@ -1,8 +1,9 @@
 {
   "name": "frontend-dependencies",
   "private": true,
+  "packageManager": "pnpm@11.23.0",
   "engines": {
-    "node": ">=17.1.0"
+    "node": "26.7.0"
   },
   "dependencies": {
     "@giancosta86/jardinero-frontend": "^2.4.0"
